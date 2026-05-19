@@ -1,0 +1,29 @@
+.page-favorites {
+  min-height: 100vh;
+  padding: 24rpx 32rpx 60rpx;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0 24rpx;
+}
+
+.header-title {
+  font-size: 28rpx;
+  color: #888;
+  font-weight: 500;
+}
+
+.clear-btn {
+  font-size: 26rpx;
+  color: #CCC;
+  padding: 8rpx 16rpx;
+}
+
+.favorites-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}

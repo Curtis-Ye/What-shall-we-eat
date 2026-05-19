@@ -1,0 +1,42 @@
+<view class="page-result">
+  <!-- 搜索条件回顾 -->
+  <view class="search-summary">
+    <text class="summary-text">
+      📍 {{schoolName}}
+    </text>
+    <text class="summary-text" style="margin-top: 8rpx;">
+      {{mealLabel}} · {{budgetLabel}} 推荐
+    </text>
+  </view>
+
+  <!-- 结果卡片 -->
+  <result-card
+    food="{{food}}"
+    matchType="{{matchType}}"
+    reason="{{reason}}"
+    favorited="{{favorited}}"
+    bind:favorite="onFavorite"
+    bind:share="onShare"
+  />
+
+  <!-- 操作按钮 -->
+  <view class="bottom-actions">
+    <button class="btn-primary reroll-btn {{loading ? 'loading' : ''}}" bindtap="onReroll" disabled="{{loading}}">
+      <text class="reroll-icon">🎲</text>
+      <text>{{loading ? '正在寻找...' : '再来一个'}}</text>
+    </button>
+    <navigator url="/pages/index/index" open-type="switchTab" class="btn-outline back-btn">
+      <text>重新选择</text>
+    </navigator>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="quick-links">
+    <navigator url="/pages/favorites/favorites" open-type="switchTab" class="quick-link">
+      <text>❤️ 我的收藏</text>
+    </navigator>
+    <navigator url="/pages/history/history" open-type="switchTab" class="quick-link">
+      <text>🕐 历史记录</text>
+    </navigator>
+  </view>
+</view>

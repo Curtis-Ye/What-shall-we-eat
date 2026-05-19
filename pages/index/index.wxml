@@ -1,0 +1,48 @@
+<view class="page-index">
+  <!-- 头部区域 -->
+  <view class="hero-section">
+    <view class="hero-title-group">
+      <text class="hero-emoji">🍜</text>
+      <text class="hero-title">今天吃什么？</text>
+    </view>
+    <text class="hero-subtitle">📍 {{schoolName}}</text>
+  </view>
+
+  <!-- 选择区域 -->
+  <view class="selection-area">
+    <!-- 餐别选择 -->
+    <view class="section-block">
+      <view class="section-header">
+        <text class="section-icon">🍽️</text>
+        <text class="section-title">想吃哪一餐？</text>
+      </view>
+      <meal-selector value="{{mealType}}" bind:change="onMealChange" />
+    </view>
+
+    <!-- 预算选择 -->
+    <view class="section-block">
+      <view class="section-header">
+        <text class="section-icon">💵</text>
+        <text class="section-title">预算多少？</text>
+      </view>
+      <budget-selector value="{{priceRange}}" bind:change="onBudgetChange" />
+    </view>
+  </view>
+
+  <!-- 推荐按钮 -->
+  <view class="action-area">
+    <button
+      class="btn-primary recommend-btn {{canSubmit ? '' : 'disabled'}}"
+      disabled="{{!canSubmit}}"
+      bindtap="onRecommend"
+    >
+      <text class="btn-text">帮我决定 🎲</text>
+    </button>
+    <text wx:if="{{!canSubmit}}" class="hint-text">请先选择餐别和预算哦~</text>
+  </view>
+
+  <!-- 底部装饰 -->
+  <view class="footer-deco">
+    <text class="deco-text">已收录 {{totalFoods}} 个选择</text>
+  </view>
+</view>

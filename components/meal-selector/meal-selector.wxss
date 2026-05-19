@@ -1,0 +1,45 @@
+.meal-selector {
+  display: flex;
+  gap: 20rpx;
+  padding: 0;
+}
+
+.meal-option {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32rpx 16rpx;
+  background: #FFFFFF;
+  border: 3rpx solid #F0F0F0;
+  border-radius: 24rpx;
+  transition: all 0.2s ease;
+}
+
+.meal-option.selected {
+  border-color: #FF6B35;
+  background: linear-gradient(180deg, #FFF8F0 0%, #FFFFFF 100%);
+  box-shadow: 0 4rpx 20rpx rgba(255, 107, 53, 0.15);
+  transform: translateY(-4rpx);
+}
+
+.meal-icon {
+  font-size: 52rpx;
+  margin-bottom: 12rpx;
+}
+
+.meal-label {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2D3436;
+  margin-bottom: 6rpx;
+}
+
+.meal-option.selected .meal-label {
+  color: #FF6B35;
+}
+
+.meal-desc {
+  font-size: 22rpx;
+  color: #BBBBBB;
+}

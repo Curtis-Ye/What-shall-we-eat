@@ -1,0 +1,335 @@
+<view class="page-admin">
+  <!-- 顶部操作栏 -->
+  <view class="admin-toolbar">
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="搜索店名或餐品..."
+        value="{{filterKeyword}}"
+        bindinput="onSearchInput"
+      />
+    </view>
+  </view>
+
+  <!-- 同步面板 -->
+  <view class="sync-panel">
+    <view class="sync-info">
+      <view class="school-row">
+        <text class="sync-title">{{schoolConfig ? schoolConfig.name : '未设置学校'}}</text>
+        <text class="school-edit-btn" bindtap="onOpenLocationEditor">切换</text>
+      </view>
+      <view wx:if="{{schoolConfig}}" class="school-coords">
+        <text>{{schoolConfig.lng}}, {{schoolConfig.lat}}</text>
+        <text class="coords-sep">|</text>
+        <text>{{schoolConfig.radius}}m</text>
+      </view>
+      <view wx:else class="school-hint">
+        <text>请先设置学校位置</text>
+      </view>
+      <view class="sync-stats">
+        <text class="sync-stat">总计 {{stats.total}}</text>
+      </view>
+    </view>
+    <view class="sync-actions">
+      <button class="sync-btn {{syncing ? 'syncing' : ''}}" bindtap="onSync" disabled="{{syncing || !schoolConfig}}">
+        <text class="sync-btn-icon">🔄</text>
+        <text>{{syncing ? '同步中...' : '同步周边'}}</text>
+      </button>
+      <text wx:if="{{stats.synced > 0}}" class="clear-sync-btn" bindtap="onClearSynced">清空同步</text>
+    </view>
+  </view>
+
+  <!-- 同步结果提示 -->
+  <view wx:if="{{syncResult}}" class="sync-result {{syncResult.type}}">
+    <text>{{syncResult.text}}</text>
+  </view>
+
+  <!-- 筛选标签 -->
+  <scroll-view scroll-x class="filter-row">
+    <view class="filter-group">
+      <text
+        wx:for="{{['breakfast', 'lunch', 'dinner']}}"
+        wx:key="*this"
+        class="filter-tag {{filterMealType === item ? 'active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onFilterMeal"
+      >{{item === 'breakfast' ? '早餐' : item === 'lunch' ? '午餐' : '晚餐'}}</text>
+    </view>
+    <view class="filter-divider"></view>
+    <view class="filter-group">
+      <text
+        wx:for="{{['0-10', '10-20', '20-30', '30+']}}"
+        wx:key="*this"
+        class="filter-tag {{filterPriceRange === item ? 'active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onFilterPrice"
+      >{{item === '0-10' ? '10元以下' : item === '10-20' ? '10-20元' : item === '20-30' ? '20-30元' : '30元以上'}}</text>
+    </view>
+    <view class="filter-divider"></view>
+    <view class="filter-group">
+      <text class="filter-tag {{showSourceFilter === 'all' ? 'active' : ''}}" data-source="all" bindtap="onToggleSource">全部</text>
+      <text class="filter-tag {{showSourceFilter === 'amap' ? 'active' : ''}}" data-source="amap" bindtap="onToggleSource">高德同步</text>
+    </view>
+    <view wx:if="{{schoolConfig}}" class="filter-divider"></view>
+    <view wx:if="{{schoolConfig}}" class="filter-group">
+      <text class="filter-tag {{showSourceFilter === 'currentSchool' ? 'active' : ''}}" data-source="currentSchool" bindtap="onToggleSource">📍 {{schoolConfig.name}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 数据列表 -->
+  <view wx:if="{{!isEmpty}}" class="foods-list">
+    <view wx:for="{{filteredFoods}}" wx:key="id" class="food-row">
+      <view class="food-row-info">
+        <view class="food-row-name">
+          <text class="fr-food">{{item.foodName}}</text>
+          <text class="fr-restaurant">@{{item.restaurantName}}</text>
+        </view>
+        <view class="food-row-meta">
+          <text class="meta-tag">{{item.mealType === 'breakfast' ? '早餐' : item.mealType === 'lunch' ? '午餐' : '晚餐'}}</text>
+          <text class="meta-tag">{{item.price}}元</text>
+          <text class="meta-tag">{{item.distance}}m</text>
+          <text wx:if="{{item.sourceType === 'amap'}}" class="meta-tag amap-source">高德</text>
+          <text wx:if="{{item.isOpen === false}}" class="meta-tag closed">已关</text>
+        </view>
+      </view>
+      <view class="food-row-actions">
+        <text class="row-btn edit" data-food="{{item}}" bindtap="onEdit">编辑</text>
+        <text class="row-btn delete" data-food="{{item}}" bindtap="onDelete">删除</text>
+      </view>
+    </view>
+
+    <view wx:if="{{filteredFoods.length === 0}}" class="empty-state" style="padding: 80rpx 0;">
+      <text class="empty-state-text">没有匹配的数据</text>
+    </view>
+  </view>
+
+  <view wx:else class="empty-state">
+    <text class="empty-state-icon">📦</text>
+    <text class="empty-state-text">暂无数据</text>
+    <text class="empty-state-sub">点击右上角新增第一条吧</text>
+  </view>
+
+  <!-- 编辑弹窗 -->
+  <view wx:if="{{showEditor}}" class="editor-mask" bindtap="onCloseEditor">
+    <view class="editor-panel" catchtap="noop">
+      <view class="editor-header">
+        <text class="editor-title">{{isEditing ? '编辑餐饮信息' : '新增餐饮信息'}}</text>
+        <text class="editor-close" bindtap="onCloseEditor">✕</text>
+      </view>
+
+      <scroll-view scroll-y class="editor-body">
+        <!-- 店名 -->
+        <view class="form-group">
+          <text class="form-label">店名 *</text>
+          <input class="form-input" placeholder="例如：黄焖鸡米饭" value="{{editForm.restaurantName}}" data-field="restaurantName" bindinput="onFieldChange" />
+        </view>
+
+        <!-- 餐品名 -->
+        <view class="form-group">
+          <text class="form-label">餐品名 *</text>
+          <input class="form-input" placeholder="例如：招牌黄焖鸡（小份）" value="{{editForm.foodName}}" data-field="foodName" bindinput="onFieldChange" />
+        </view>
+
+        <!-- 餐别 -->
+        <view class="form-group">
+          <text class="form-label">餐别</text>
+          <picker mode="selector" range="{{['早餐', '午餐', '晚餐']}}" value="{{mealIndex}}" bindchange="onMealPickerChange">
+            <view class="form-picker">{{editForm.mealType === 'breakfast' ? '早餐' : editForm.mealType === 'lunch' ? '午餐' : '晚餐'}}</view>
+          </picker>
+        </view>
+
+        <!-- 价格 -->
+        <view class="form-row">
+          <view class="form-group half">
+            <text class="form-label">价格（元）*</text>
+            <input class="form-input" type="digit" placeholder="15" value="{{editForm.price}}" data-field="price" bindinput="onFieldChange" />
+          </view>
+          <view class="form-group half">
+            <text class="form-label">价格区间</text>
+            <picker mode="selector" range="{{['10元以下', '10-20元', '20-30元', '30元以上']}}" value="{{priceIndex}}" bindchange="onPricePickerChange">
+              <view class="form-picker">{{editForm.priceRange === '0-10' ? '10元以下' : editForm.priceRange === '10-20' ? '10-20元' : editForm.priceRange === '20-30' ? '20-30元' : '30元以上'}}</view>
+            </picker>
+          </view>
+        </view>
+
+        <!-- 距离 -->
+        <view class="form-group">
+          <text class="form-label">距离（米）*</text>
+          <input class="form-input" type="number" placeholder="150" value="{{editForm.distance}}" data-field="distance" bindinput="onFieldChange" />
+        </view>
+
+        <!-- 位置描述 -->
+        <view class="form-group">
+          <text class="form-label">位置描述</text>
+          <input class="form-input" placeholder="例如：学校西门对面，步行约2分钟" value="{{editForm.locationDesc}}" data-field="locationDesc" bindinput="onFieldChange" />
+        </view>
+
+        <!-- 标签 -->
+        <view class="form-group">
+          <text class="form-label">标签（用逗号分隔）</text>
+          <input class="form-input" placeholder="例如：下饭，肉多，排队王" value="{{editForm.tags}}" data-field="tags" bindinput="onFieldChange" />
+        </view>
+
+        <!-- 推荐理由 -->
+        <view class="form-group">
+          <text class="form-label">推荐理由</text>
+          <textarea class="form-textarea" placeholder="告诉用户为什么推荐..." value="{{editForm.reason}}" data-field="reason" bindinput="onFieldChange" />
+        </view>
+
+        <!-- 热度 & 开关 -->
+        <view class="form-row">
+          <view class="form-group half">
+            <text class="form-label">热度 (0-100)</text>
+            <input class="form-input" type="number" placeholder="70" value="{{editForm.popularity}}" data-field="popularity" bindinput="onFieldChange" />
+          </view>
+          <view class="form-group half switch-group">
+            <text class="form-label">营业中</text>
+            <switch checked="{{editForm.isOpen}}" bindchange="onSwitchChange" color="#FF6B35" />
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="editor-footer">
+        <button class="btn-outline cancel-btn" bindtap="onCloseEditor">取消</button>
+        <button class="btn-primary save-btn" bindtap="onSave">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 位置编辑弹窗 -->
+  <view wx:if="{{showLocationEditor}}" class="editor-mask" bindtap="onCloseLocationEditor">
+    <view class="editor-panel" catchtap="noop">
+      <view class="editor-header">
+        <text class="editor-title">设置学校位置</text>
+        <text class="editor-close" bindtap="onCloseLocationEditor">✕</text>
+      </view>
+
+      <scroll-view scroll-y class="editor-body">
+        <!-- 自动定位找学校 -->
+        <view class="form-group">
+          <text class="form-label">方式一：自动定位找附近学校（推荐）</text>
+          <button class="auto-find-btn {{autoFinding ? 'finding' : ''}}" bindtap="onAutoFindSchool" disabled="{{autoFinding}}">
+            <text class="afb-icon">🎯</text>
+            <text>{{autoFinding ? '正在定位并查找附近学校...' : '自动定位并查找附近学校'}}</text>
+          </button>
+
+          <view wx:if="{{autoFindAddress}}" class="auto-find-addr">{{autoFindAddress}}</view>
+
+          <!-- 周边学校结果列表 -->
+          <view wx:if="{{autoFindResults.length > 0}}" class="auto-find-section">
+            <text class="afs-title">找到 {{autoFindResults.length}} 所附近学校，请确认：</text>
+            <view class="afs-list">
+              <view
+                wx:for="{{autoFindResults}}"
+                wx:key="name"
+                class="afs-item"
+                data-school="{{item}}"
+                bindtap="onSelectNearbySchool"
+              >
+                <view class="afsi-left">
+                  <text class="afsi-name">🏫 {{item.name}}</text>
+                  <text class="afsi-meta">{{item.address || ''}} · {{item.distance}}m</text>
+                </view>
+                <text class="afsi-pick">选择 →</text>
+              </view>
+            </view>
+          </view>
+
+          <view wx:if="{{autoFindAddress && autoFindResults.length === 0 && !autoFinding}}" class="auto-find-empty">
+            <text>附近未找到高等院校，请用下方方式二搜索</text>
+          </view>
+        </view>
+
+        <view class="form-divider">
+          <text class="divider-text">方式二：手动搜索</text>
+        </view>
+
+        <!-- 搜索学校 -->
+        <view class="form-group">
+          <text class="form-label">搜索学校名称</text>
+          <view class="search-school-row">
+            <input class="form-input search-school-input" placeholder="输入学校名称自动查坐标..." value="{{searchKeyword}}" bindinput="onSearchInputChange" confirm-type="search" bindconfirm="onSearchSchool" />
+            <button class="search-school-btn {{searching ? 'searching' : ''}}" bindtap="onSearchSchool" disabled="{{searching}}">
+              <text>{{searching ? '搜索中' : '🔍 搜索'}}</text>
+            </button>
+          </view>
+
+          <!-- 搜索结果列表 -->
+          <view wx:if="{{searchResults.length > 0}}" class="search-results">
+            <view
+              wx:for="{{searchResults}}"
+              wx:key="index"
+              class="search-result-item"
+              data-item="{{item}}"
+              bindtap="onSelectSearchResult"
+            >
+              <view class="sr-info">
+                <text class="sr-name">{{item.name}}</text>
+                <text class="sr-detail">{{item.city || ''}} {{item.district || ''}} · {{item.level || ''}}</text>
+              </view>
+              <text class="sr-coords">{{item.lng.toFixed(4)}}, {{item.lat.toFixed(4)}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">学校名称 *</text>
+          <input class="form-input" placeholder="搜索后自动填入，或手动输入" value="{{locationForm.name}}" data-field="name" bindinput="onLocationFieldChange" />
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">坐标（搜索后自动填入，或手动修改）</text>
+        </view>
+
+        <view class="form-row">
+          <view class="form-group half">
+            <text class="form-label">经度</text>
+            <input class="form-input" type="digit" placeholder="118.086863" value="{{locationForm.lng}}" data-field="lng" bindinput="onLocationFieldChange" />
+          </view>
+          <view class="form-group half">
+            <text class="form-label">纬度</text>
+            <input class="form-input" type="digit" placeholder="24.605983" value="{{locationForm.lat}}" data-field="lat" bindinput="onLocationFieldChange" />
+          </view>
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">搜索半径（米）</text>
+          <picker mode="selector" range="{{['1000米', '2000米', '3000米', '5000米']}}" value="{{locationForm.radius === '5000' ? 3 : locationForm.radius === '2000' ? 1 : locationForm.radius === '1000' ? 0 : 2}}" bindchange="onRadiusChange">
+            <view class="form-picker">{{locationForm.radius === '1000' ? '1000米（仅校园周边）' : locationForm.radius === '2000' ? '2000米（步行范围）' : locationForm.radius === '5000' ? '5000米（骑车范围）' : '3000米（推荐）'}}</view>
+          </picker>
+        </view>
+
+        <button class="locate-btn" bindtap="onAutoLocate" disabled="{{locating}}">
+          <text class="locate-icon">📍</text>
+          <text>{{locating ? '定位中...' : '自动获取当前位置'}}</text>
+        </button>
+
+        <view class="form-group">
+          <text class="form-label">快捷选择学校</text>
+          <view class="preset-list">
+            <view
+              wx:for="{{schoolPresets}}"
+              wx:key="name"
+              class="preset-item"
+              data-preset="{{item}}"
+              bindtap="onSelectPreset"
+            >
+              <text class="preset-name">{{item.name}}</text>
+              <text class="preset-city">{{item.city}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-tip">
+          <text>提示：自动定位使用微信GPS。在开发者工具中可点击模拟器顶部「…」→「模拟位置」来模拟GPS定位。</text>
+        </view>
+      </scroll-view>
+
+      <view class="editor-footer">
+        <button class="btn-outline cancel-btn" bindtap="onCloseLocationEditor">取消</button>
+        <button class="btn-primary save-btn" bindtap="onSaveSchool">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

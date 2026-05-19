@@ -1,0 +1,105 @@
+.page-index {
+  min-height: 100vh;
+  padding: 40rpx 32rpx 120rpx;
+  box-sizing: border-box;
+}
+
+/* 头部 */
+.hero-section {
+  text-align: center;
+  padding: 48rpx 0 36rpx;
+}
+
+.hero-title-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12rpx;
+}
+
+.hero-emoji {
+  font-size: 56rpx;
+  margin-right: 12rpx;
+}
+
+.hero-title {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: #2D3436;
+  letter-spacing: 2rpx;
+}
+
+.hero-subtitle {
+  font-size: 26rpx;
+  color: #BBB;
+}
+
+/* 选择区域 */
+.selection-area {
+  margin-top: 8rpx;
+}
+
+.section-block {
+  margin-bottom: 32rpx;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-icon {
+  font-size: 32rpx;
+  margin-right: 10rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2D3436;
+}
+
+/* 推荐按钮 */
+.action-area {
+  margin-top: 48rpx;
+  text-align: center;
+}
+
+.recommend-btn {
+  width: 100%;
+  max-width: 500rpx;
+  margin: 0 auto;
+  height: 104rpx;
+  font-size: 36rpx;
+}
+
+.recommend-btn.disabled {
+  background: #E0E0E0;
+  color: #BBB;
+  box-shadow: none;
+}
+
+.btn-text {
+  font-size: 36rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.hint-text {
+  display: block;
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  color: #CCC;
+}
+
+/* 底部 */
+.footer-deco {
+  text-align: center;
+  padding: 48rpx 0;
+}
+
+.deco-text {
+  font-size: 22rpx;
+  color: #DDD;
+}

@@ -1,0 +1,43 @@
+<view class="page-history">
+  <view class="page-header" wx:if="{{!isEmpty}}">
+    <text class="header-title">共 {{history.length}} 条记录</text>
+    <text class="clear-btn" bindtap="onClearAll">清空</text>
+  </view>
+
+  <!-- 列表 -->
+  <view wx:if="{{!isEmpty}}" class="history-list">
+    <view
+      wx:for="{{history}}"
+      wx:key="searchedAt"
+      class="history-item"
+      data-item="{{item}}"
+      bindtap="onTapItem"
+      bindlongpress="onClearAll"
+    >
+      <view class="h-item-left">
+        <text class="h-item-icon">{{item.mealIcon}}</text>
+      </view>
+      <view class="h-item-body">
+        <view class="h-item-title">
+          <text class="h-food-name">{{item.food.foodName || '未知'}}</text>
+          <text class="h-restaurant">@{{item.food.restaurantName || ''}}</text>
+        </view>
+        <view class="h-item-meta">
+          <text class="h-meta-tag">{{item.mealLabel}}</text>
+          <text class="h-meta-tag">{{item.budgetLabel}}</text>
+          <text wx:if="{{item.distanceText}}" class="h-meta-tag">{{item.distanceText}}</text>
+        </view>
+      </view>
+      <view class="h-item-right">
+        <text class="h-time">{{item.timeText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:else class="empty-state">
+    <text class="empty-state-icon">📋</text>
+    <text class="empty-state-text">还没有推荐记录</text>
+    <text class="empty-state-sub">去首页试试吧</text>
+  </view>
+</view>

@@ -1,0 +1,13 @@
+<view class="meal-selector">
+  <view
+    wx:for="{{options}}"
+    wx:key="key"
+    class="meal-option {{value === item.key ? 'selected' : ''}}"
+    data-key="{{item.key}}"
+    bindtap="onSelect"
+  >
+    <text class="meal-icon">{{item.icon}}</text>
+    <text class="meal-label">{{item.label}}</text>
+    <text class="meal-desc">{{item.desc}}</text>
+  </view>
+</view>

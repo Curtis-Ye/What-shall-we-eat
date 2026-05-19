@@ -1,0 +1,16 @@
+<view class="budget-selector">
+  <view
+    wx:for="{{options}}"
+    wx:key="key"
+    class="budget-option {{value === item.key ? 'selected' : ''}}"
+    data-key="{{item.key}}"
+    bindtap="onSelect"
+  >
+    <text class="budget-emoji">{{item.emoji}}</text>
+    <view class="budget-info">
+      <text class="budget-label">{{item.label}}</text>
+      <text class="budget-desc">{{item.desc}}</text>
+    </view>
+    <view wx:if="{{value === item.key}}" class="budget-check">✓</view>
+  </view>
+</view>

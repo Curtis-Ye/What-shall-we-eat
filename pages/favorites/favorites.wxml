@@ -1,0 +1,26 @@
+<view class="page-favorites">
+  <view class="page-header" wx:if="{{!isEmpty}}">
+    <text class="header-title">已收藏 {{favorites.length}} 个选择</text>
+    <text class="clear-btn" bindtap="onClearAll">清空</text>
+  </view>
+
+  <!-- 列表 -->
+  <view wx:if="{{!isEmpty}}" class="favorites-list">
+    <view wx:for="{{favorites}}" wx:key="id" class="fav-item">
+      <result-card
+        food="{{item}}"
+        matchType="exact"
+        reason="{{item.reason || '已收藏的推荐'}}"
+        favorited="{{true}}"
+        bind:favorite="onRemoveFavorite"
+      />
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:else class="empty-state">
+    <text class="empty-state-icon">⭐</text>
+    <text class="empty-state-text">还没有收藏哦</text>
+    <text class="empty-state-sub">去首页选一个试试吧</text>
+  </view>
+</view>

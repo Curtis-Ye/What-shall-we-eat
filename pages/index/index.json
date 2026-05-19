@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "meal-selector": "../../components/meal-selector/meal-selector",
+    "budget-selector": "../../components/budget-selector/budget-selector"
+  },
+  "navigationBarTitleText": "吃什么"
+}
